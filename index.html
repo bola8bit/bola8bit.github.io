@@ -34,6 +34,9 @@ header p{margin:10px 0 0;font-size:20px;text-shadow:2px 2px 0 var(--tinta)}
 .placa span{color:var(--marrom)}
 .placa.forte{background:var(--ouro)}
 .placa.forte span{color:#5b2b0c}
+#opcoes:not([hidden]){display:grid;gap:10px;margin-top:18px;padding:14px;background:var(--tinta)}
+#opcoes p{margin:0;text-align:center}
+#opcoes a,#opcoes button{display:block;width:100%;min-height:48px;padding:11px;border:0;background:var(--creme);color:var(--tinta);font:inherit;font-size:18px;text-align:center;cursor:pointer}
 h2{margin:48px 0 18px;text-align:center;font-size:32px;line-height:1.05;text-shadow:3px 3px 0 var(--tinta)}
 .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
 @media(min-width:560px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -42,7 +45,7 @@ h2{margin:48px 0 18px;text-align:center;font-size:32px;line-height:1.05;text-sha
 .grade b{display:block;padding:10px;font-size:18px;line-height:1.15}
 a:hover{filter:brightness(1.07)}
 a:active{transform:translateY(3px)}
-a:focus-visible{outline:4px solid #fff;outline-offset:6px}
+a:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:6px}
 footer{margin-top:44px;text-align:center;font-size:16px;text-shadow:2px 2px 0 var(--tinta)}
 </style>
 </head>
@@ -65,9 +68,15 @@ footer{margin-top:44px;text-align:center;font-size:16px;text-shadow:2px 2px 0 va
     <li><a class="placa" href="https://www.tiktok.com/@bola8bit">
       <svg viewBox="0 0 11 11" aria-hidden="true"><path fill="#24121c" d="M1 0h9v1h1v9h-1v1H1v-1H0V1h1z"/><path fill="#4cc9c9" d="M4 2h2v5H5v2H3V8H2V6h2z"/><path fill="#e8486a" d="M6 3h3v2H7v4H4V8h2z"/><path fill="#fff6de" d="M5 2h1v1h1v1h2v1H6v3H5v1H3V8H2V6h3z"/></svg>
       <div><b>TikTok</b><span>@bola8bit</span></div></a></li>
-    <li><a class="placa" href="mailto:contatobola8bit@gmail.com">
+    <li><a class="placa" id="contato" href="mailto:contatobola8bit@gmail.com">
       <svg viewBox="0 0 11 11" aria-hidden="true"><path fill="#24121c" d="M0 1h11v8H6v1H5v1H3V9H0z"/><path fill="#4c9c5c" d="M1 2h9v6H5v1H4V8H1z"/><path fill="#fff6de" d="M2 4h1v1H2zM5 4h1v1H5zM8 4h1v1H8z"/></svg>
-      <div><b>Parcerias e contato</b><span>contatobola8bit@gmail.com</span></div></a></li>
+      <div><b>Parcerias e contato</b><span>contatobola8bit@gmail.com</span></div></a>
+      <div id="opcoes" role="status" hidden>
+        <p>Seu e-mail não abriu? Escolha uma opção:</p>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=contatobola8bit@gmail.com" target="_blank" rel="noopener">Abrir no Gmail</a>
+        <a href="https://outlook.live.com/mail/0/deeplink/compose?to=contatobola8bit@gmail.com" target="_blank" rel="noopener">Abrir no Outlook</a>
+        <button type="button" id="copiar">Copiar o e-mail</button>
+      </div></li>
   </ul>
 </nav>
 
@@ -80,6 +89,22 @@ footer{margin-top:44px;text-align:center;font-size:16px;text-shadow:2px 2px 0 va
 <footer>@bola8bit</footer>
 </main>
 <script>
+// CONTATO: o link abre o app de e-mail. Se nada abrir em 1,5 s, aparecem as outras opções.
+document.getElementById('contato').addEventListener('click', () => {
+  let abriu = false;
+  const saiu = () => { abriu = true; };
+  addEventListener('blur', saiu, { once: true });
+  addEventListener('pagehide', saiu, { once: true });
+  setTimeout(() => {
+    removeEventListener('blur', saiu); removeEventListener('pagehide', saiu);
+    if (!abriu && !document.hidden) document.getElementById('opcoes').hidden = false;
+  }, 1500);
+});
+document.getElementById('copiar').addEventListener('click', async e => {
+  const botao = e.currentTarget;
+  try { await navigator.clipboard.writeText('contatobola8bit@gmail.com'); botao.textContent = 'E-mail copiado!'; }
+  catch { botao.textContent = 'contatobola8bit@gmail.com'; }
+});
 // LOJINHA: uma linha por produto, assim: ['Nome', 'https://link', 'img/foto.png'],
 // Enquanto estiver vazia, não aparece na página.
 const PRODUTOS = [
